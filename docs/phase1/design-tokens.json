@@ -1,0 +1,30 @@
+{
+  "meta": {"name":"travelverse-design-tokens","version":"0.1.0","status":"draft"},
+  "color": {
+    "brand.indigo":"#5967E8",
+    "accent.coral":"#FF725E",
+    "accent.butter":"#FFD66B",
+    "accent.lilac":"#B9A8F5",
+    "accent.sky":"#78C8E8",
+    "background.warm":"#F7F5F1",
+    "surface.white":"#FFFFFF",
+    "ink.primary":"#25283B",
+    "text.secondary":"#777B8C",
+    "border.soft":"#E8E8EF",
+    "state.success":"#299B78",
+    "state.warning":"#E7A33B",
+    "state.danger":"#D95458"
+  },
+  "spacing": {"xs":4,"sm":8,"md":12,"lg":16,"xl":24,"2xl":32},
+  "radius": {"card":20,"button":16,"input":14,"pill":999},
+  "control": {"buttonHeight":52,"inputHeight":52,"minTouchTarget":44,"pageHorizontal":20},
+  "type": {"pageTitle":"24-30sp","sectionTitle":"17-20sp","body":"14-16sp","secondary":"12-13sp","lineHeightBody":1.6},
+  "rules": {
+    "neutralBackgroundRatio":"0.65-0.75",
+    "maxPrimaryCtasPerScreen":1,
+    "maxSecondaryProminentActions":2,
+    "colorIsNotSoleStatusEncoding":true,
+    "use3dFor":["hero","emptyState","atlas","activity"],
+    "avoid3dFor":["forms","maps","longReading"]
+  }
+}

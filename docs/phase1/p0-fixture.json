@@ -1,0 +1,33 @@
+{
+  "dataset_version": "p0-fixture-2026-12-20",
+  "is_production_data": false,
+  "destinations": [
+    {
+      "id": "dest_kyoto",
+      "name": "京都",
+      "country_name": "日本",
+      "budget_range": {"currency":"CNY","min_minor":180000,"max_minor":420000,"is_estimate":true},
+      "recommendation_reason": "春季适配，步行与公共交通覆盖较好",
+      "source_meta": {"source_type":"fixture","captured_at":"2026-12-20T00:00:00Z","freshness_status":"unknown"}
+    }
+  ],
+  "pois": [
+    {
+      "id":"poi_kyoto_001","destination_id":"dest_kyoto","name":"清水寺","category":"景点",
+      "coordinates":{"lat":34.9949,"lng":135.7850},
+      "opening_hours":{"display":"06:00-18:00","source_type":"fixture"},
+      "price":{"currency":"CNY","amount_minor":3000,"is_estimate":true},
+      "trust_meta":{"source_type":"fixture","captured_at":"2026-12-20T00:00:00Z","freshness_status":"unknown"}
+    },
+    {
+      "id":"poi_kyoto_002","destination_id":"dest_kyoto","name":"祇园白川","category":"街区",
+      "coordinates":{"lat":35.0037,"lng":135.7750},
+      "opening_hours":{"display":"全天","source_type":"fixture"},
+      "price":{"currency":"CNY","amount_minor":0,"is_estimate":false},
+      "trust_meta":{"source_type":"fixture","captured_at":"2026-12-20T00:00:00Z","freshness_status":"unknown"}
+    }
+  ],
+  "guides": [
+    {"id":"guide_kyoto_001","destination_id":"dest_kyoto","title":"京都两日步行与公交路线","content_type":"guide","trust_status":"待核实","last_verified_at":null}
+  ]
+}

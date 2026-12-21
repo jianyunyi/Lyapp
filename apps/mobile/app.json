@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "行迹",
+    "slug": "travelverse",
+    "scheme": "travelverse",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "plugins": ["expo-router", "@maplibre/maplibre-react-native"],
+    "experiments": {"typedRoutes": true}
+  }
+}

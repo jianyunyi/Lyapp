@@ -1,0 +1,17 @@
+{
+  "name": "travelverse",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.27.0",
+  "scripts": {
+    "dev:api": "cd services/api && go run ./cmd/api",
+    "dev:admin": "pnpm --filter @travelverse/admin dev",
+    "test:api": "cd services/api && go test ./...",
+    "test:mobile": "pnpm --dir apps/mobile exec tsx --test src/tripFlow.test.ts",
+    "test:admin": "pnpm --dir apps/admin exec tsx --test src/api.test.ts",
+    "test": "pnpm test:api && pnpm test:mobile && pnpm test:admin",
+    "typecheck": "pnpm --dir packages/contracts run typecheck && pnpm --dir apps/mobile run typecheck && pnpm --dir apps/admin run typecheck",
+    "build:admin": "pnpm --dir apps/admin run build",
+    "check:expo": "cd apps/mobile && pnpm exec expo install --check"
+  }
+}

@@ -1,0 +1,19 @@
+node_modules/
+.expo/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# local data
+postgres-data/
+redis-data/
+
+# generated
+_docs_render/

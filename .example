@@ -1,0 +1,22 @@
+# 本地开发环境。复制为 .env 后填写；不要提交真实密钥。
+EXPO_PUBLIC_API_URL=http://localhost:8080
+
+# 后端
+TRAVELVERSE_API_ADDR=:8080
+# 留空表示使用内存 fixture；填入后启用 PostgreSQL/PostGIS 持久化
+DATABASE_URL=postgres://travelverse:travelverse_local@localhost:5432/travelverse?sslmode=disable
+# 留空表示使用进程内缓存；生产必须填写
+REDIS_URL=redis://localhost:6379/0
+
+# 地图底图：OpenFreeMap，无需 API key
+TRAVELVERSE_MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty
+
+# 地点检索：Geoapify 免费计划（每日 3000 credits）
+# 注册地址 https://myprojects.geoapify.com/
+GEOAPIFY_API_KEY=
+GEOAPIFY_BASE_URL=https://api.geoapify.com
+TRAVELVERSE_PLACES_PROVIDER=geoapify
+
+# 请求保护
+TRAVELVERSE_RATE_LIMIT=60
+TRAVELVERSE_RATE_WINDOW=1m
