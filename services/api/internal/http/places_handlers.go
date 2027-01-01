@@ -1,12 +1,12 @@
 package httpapi
 
 import (
-	"context"
+	"errors"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
 
-	"github.com/travelverse/lyapp/services/api/internal/domain"
 	"github.com/travelverse/lyapp/services/api/internal/places"
 )
 
@@ -65,8 +65,8 @@ func (s *Server) searchPlaces(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) nearbyPlaces(w http.ResponseWriter, r *http.Request) {
 	lat, lng, radius, category, limit, err := parseNearbyQuery(r.URL.Query())
-	if err != nil {
-		writeError(w, http.StatusBadRequest, "VALIDATION_ERROR", "lat、lng、radius 和 limit 必须是有效数字")
+	if err != nil || math.IsNaN(lat) || math.IsNaN(lng) || math.Abs(lat) > 90 || math.Abs(lng) > 180 || radius < 100 || radius > 20000 || limit < 1 || limit > 50 {
+		writeError(w, http.StatusBadRequest, "VALIDATION_ERROR", "请检查经纬度、搜索半径（100–20000 米）和数量（1–50）")
 		return
 	}
 	if s.places == nil {
@@ -87,25 +87,17 @@ func (s *Server) nearbyPlaces(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// placeSearchInto is used by destination search to enrich fixture data with
-// live provider POIs. Provider failures degrade to an empty addition so the
-// local dataset keeps the screen usable.
-func (s *Server) placeSearchInto(ctx context.Context, query string) []domain.POI {
-	if s.places == nil {
-		return nil
-	}
-	items, err := s.places.Search(ctx, query, 5)
-	if err != nil {
-		return nil
-	}
-	return items
-}
-
 func codeForPlaceError(err error) string {
-	if places.IsUnavailable(err) {
+	switch {
+	case errors.Is(err, places.ErrNotConfigured):
+		return "PROVIDER_NOT_CONFIGURED"
+	case errors.Is(err, places.ErrRateLimited):
+		return "RATE_LIMITED"
+	case errors.Is(err, places.ErrUnavailable):
 		return "PROVIDER_UNAVAILABLE"
+	default:
+		return "PROVIDER_ERROR"
 	}
-	return "PROVIDER_ERROR"
 }
 
 func placesAttribution() string {

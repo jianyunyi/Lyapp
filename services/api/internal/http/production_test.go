@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -24,9 +25,10 @@ func TestMapConfigIsKeylessAndAttributed(t *testing.T) {
 		t.Fatalf("map config status = %d", response.Code)
 	}
 	var config struct {
-		Provider    string `json:"provider"`
-		StyleURL    string `json:"style_url"`
-		Attribution string `json:"attribution"`
+		Provider       string `json:"provider"`
+		StyleURL       string `json:"style_url"`
+		Attribution    string `json:"attribution"`
+		SearchProvider string `json:"search_provider"`
 	}
 	if err := json.NewDecoder(response.Body).Decode(&config); err != nil {
 		t.Fatal(err)
@@ -34,11 +36,22 @@ func TestMapConfigIsKeylessAndAttributed(t *testing.T) {
 	if config.Provider != "openfreemap" {
 		t.Fatalf("provider = %q", config.Provider)
 	}
+	if config.SearchProvider != "off" {
+		t.Fatalf("search provider without a configured client = %q", config.SearchProvider)
+	}
 	if config.StyleURL == "" || config.Attribution == "" {
 		t.Fatalf("style url or attribution missing: %+v", config)
 	}
 	if bytes.Contains(response.Body.Bytes(), []byte("api_key")) || bytes.Contains(response.Body.Bytes(), []byte("apiKey")) {
 		t.Fatal("map config must not expose provider keys")
+	}
+}
+
+func TestMapTileWithoutKeyIsUnavailable(t *testing.T) {
+	handler := httpapi.NewServer(store.NewMemoryStore()).Handler()
+	response := perform(handler, "GET", "/api/v1/map/tiles/1/0/0.png", "", nil, "")
+	if response.Code != 503 || !bytes.Contains(response.Body.Bytes(), []byte("PROVIDER_NOT_CONFIGURED")) {
+		t.Fatalf("unconfigured map returned %d %s", response.Code, response.Body)
 	}
 }
 
@@ -86,13 +99,35 @@ func TestPlaceSearchWithoutProviderIsExplicit(t *testing.T) {
 	}
 }
 
-func TestPlaceSearchMapsRateLimit(t *testing.T) {
-	handler := httpapi.NewServer(store.NewMemoryStore()).WithPlaces(fakePlaces{err: places.ErrRateLimited}).Handler()
-	request := httptest.NewRequest(http.MethodGet, "/api/v1/places/search?query=%E4%BA%AC%E9%83%BD", nil)
-	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusTooManyRequests {
-		t.Fatalf("rate limited status = %d", response.Code)
+func TestPlaceErrorsReturnStableCodes(t *testing.T) {
+	for _, tc := range []struct {
+		err    error
+		status int
+		code   string
+	}{
+		{places.ErrRateLimited, 429, "RATE_LIMITED"},
+		{places.ErrNotConfigured, 503, "PROVIDER_NOT_CONFIGURED"},
+		{places.ErrUnavailable, 502, "PROVIDER_UNAVAILABLE"},
+		{errors.New("private provider detail"), 500, "PROVIDER_ERROR"},
+	} {
+		t.Run(tc.code, func(t *testing.T) {
+			handler := httpapi.NewServer(store.NewMemoryStore()).WithPlaces(fakePlaces{err: tc.err}).Handler()
+			for _, path := range []string{
+				"/api/v1/places/search?query=%E4%BA%AC%E9%83%BD",
+				"/api/v1/places/nearby?lat=35&lng=135",
+			} {
+				response := perform(handler, http.MethodGet, path, "", nil, "")
+				var body struct {
+					Error struct {
+						Code string `json:"code"`
+					} `json:"error"`
+				}
+				if response.Code != tc.status || json.Unmarshal(response.Body.Bytes(), &body) != nil ||
+					body.Error.Code != tc.code || bytes.Contains(response.Body.Bytes(), []byte("private provider detail")) {
+					t.Errorf("%s returned %d %s", path, response.Code, response.Body)
+				}
+			}
+		})
 	}
 }
 
@@ -134,10 +169,11 @@ func TestNearbyRejectsInvalidCoordinates(t *testing.T) {
 
 type fixedLimiter struct {
 	allowed bool
+	err     error
 }
 
 func (f fixedLimiter) Allow(context.Context, string, int, time.Duration) (bool, error) {
-	return f.allowed, nil
+	return f.allowed, f.err
 }
 
 func TestRateLimitIsEnforced(t *testing.T) {
@@ -147,6 +183,33 @@ func TestRateLimitIsEnforced(t *testing.T) {
 	handler.ServeHTTP(response, request)
 	if response.Code != http.StatusTooManyRequests {
 		t.Fatalf("rate limited status = %d", response.Code)
+	}
+}
+
+func TestRateLimiterOutageKeepsCatalogueAvailable(t *testing.T) {
+	handler := httpapi.NewServer(store.NewMemoryStore()).
+		WithPlaces(fakePlaces{}).
+		WithRateLimit(fixedLimiter{err: errors.New("redis offline")}, 1, time.Minute).
+		Handler()
+	for _, tc := range []struct {
+		method, path string
+		status       int
+	}{
+		{http.MethodGet, "/api/v1/destinations", http.StatusOK},
+		{http.MethodPost, tripsPath, http.StatusServiceUnavailable},
+		{http.MethodGet, "/api/v1/places/search?query=Kyoto", http.StatusServiceUnavailable},
+		{http.MethodGet, "/api/v1/places/nearby?lat=35&lng=135", http.StatusServiceUnavailable},
+		{http.MethodGet, "/api/v1/map/tiles/0/0/0.png", http.StatusServiceUnavailable},
+	} {
+		response := perform(handler, tc.method, tc.path, tripBody, nil, "")
+		if response.Code != tc.status {
+			t.Errorf("%s %s returned %d, want %d", tc.method, tc.path, response.Code, tc.status)
+		}
+		if tc.status == http.StatusServiceUnavailable &&
+			(!bytes.Contains(response.Body.Bytes(), []byte(`"code":"DEPENDENCY_UNAVAILABLE"`)) ||
+				bytes.Contains(response.Body.Bytes(), []byte("redis offline"))) {
+			t.Errorf("%s %s returned %s", tc.method, tc.path, response.Body)
+		}
 	}
 }
 

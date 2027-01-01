@@ -7,6 +7,7 @@ export interface SourceMeta {
   capturedAt: string;
   freshnessStatus: FreshnessStatus;
   isEstimate?: boolean;
+  providerAttribution?: string;
 }
 
 export interface DestinationSummary {
@@ -22,15 +23,23 @@ export interface PoiSummary {
   id: string;
   destinationId: string;
   name: string;
+  address?: string;
   category: string;
   coordinates: { lat: number; lng: number };
   sourceMeta: SourceMeta;
+}
+
+export interface PlaceSearchResult {
+  items: PoiSummary[];
+  provider: string;
+  attribution: string;
 }
 
 export interface Trip {
   id: string;
   title: string;
   destinationId: string;
+  durationDays: number;
   version: number;
   memberCount: number;
   currency: string;
@@ -38,6 +47,7 @@ export interface Trip {
   items: TripItem[];
   createdAt: string;
   updatedAt: string;
+  localBudget?: TripBudget;
 }
 
 export interface TripItem {
@@ -53,3 +63,9 @@ export interface TripItem {
 export interface ApiError {
   error: { code: string; message: string; traceId: string; details?: Record<string, unknown> };
 }
+
+export { kyotoTrip, travelColors } from "./kyotoDemo";
+export { maxRouteStops, moveRouteStop, moveRouteStopToDay, routeDraft, routeInput, type DraftStop, type RouteStopInput } from "./route";
+export { capturedDate, freshnessLabel, geoapifyMapCredits, hasMapCoordinates, isPlaceQuery, placeMapUrl, sourceLabel, sourceLink, type MapConfigWire } from "./places";
+import type { TripBudget } from "./budget";
+export { expenseCategories, maxExpenseMinor, maxExpenses, parseExpenseAmount, summarizeExpenses, type Expense, type ExpenseCategory, type TripBudget } from "./budget";

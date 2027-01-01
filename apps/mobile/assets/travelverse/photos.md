@@ -1,0 +1,10 @@
+- fuji.jpg https://images.unsplash.com/photo-1490806843957-31f4c9a91c65
+- paris.jpg https://images.unsplash.com/photo-1502602898657-3e91760cbb34
+- rome.jpg https://images.unsplash.com/photo-1552832230-c0197dd311b5
+- barcelona.jpg https://images.unsplash.com/photo-1583422409516-2895a77efded
+- tokyo.jpg https://images.unsplash.com/photo-1540959733332-eab4deabeeaf
+- santorini.jpg https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff
+- oia.jpg https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e
+- aegean.jpg https://images.unsplash.com/photo-1533105079780-92b9be482077
+- fuji-pagoda.jpg https://images.unsplash.com/photo-1526481280693-3bfa7568e0f3
+- kyoto-street.jpg https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e

@@ -4,9 +4,9 @@ services:
     environment:
       POSTGRES_DB: travelverse
       POSTGRES_USER: travelverse
-      POSTGRES_PASSWORD: travelverse_local
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment or .env}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - travelverse-postgres:/var/lib/postgresql/data
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
@@ -18,7 +18,7 @@ services:
   redis:
     image: redis:7.4-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - travelverse-redis:/data
     healthcheck:

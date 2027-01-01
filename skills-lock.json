@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "aso": {
+      "commit": "eb40f16083a43f3d321e5bc5e3731ae32b0cefd2",
+      "computedHash": "8fbe7aaf82ff017b82f6c7fa9bb5b0328693b064b4f1b60be826932acaa8eebb",
+      "skillPath": "skills/aso/SKILL.md",
+      "source": "alexszczurek/before-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

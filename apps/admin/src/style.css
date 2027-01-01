@@ -85,6 +85,9 @@ tbody tr:hover { background: #FCFCFF; }
 .freshness-unknown::before { background: #A7A8B2; }
 .state-panel { margin: 16px; padding: 22px; border: 1px dashed #DADBE5; border-radius: 12px; color: var(--muted); background: #FCFCFD; font-size: 12px; text-align: center; }
 .error-state { border-color: #E8BABB; color: #A34248; background: #FFF9F9; }
+.destination-picker { display:grid; gap:4px; color:var(--muted); font-size:12px; }
+.destination-picker select { border:1px solid var(--line); border-radius:8px; padding:7px; color:inherit; background:#fff; }
+.error-state button { margin-inline-start:8px; border:1px solid currentColor; border-radius:6px; padding:5px 8px; color:inherit; background:#fff; cursor:pointer; }
 .footer-note { padding: 19px 2px 0; color: #A1A2AC; font-size: 10px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 

@@ -31,11 +31,17 @@ func TestGeoapifySearchNormalizesAndCaches(t *testing.T) {
 		if r.URL.Path != "/v1/geocode/search" {
 			t.Errorf("unexpected path %s", r.URL.Path)
 		}
-		if r.URL.Query().Get("apiKey") != "test-key" {
-			t.Errorf("api key not forwarded")
+		params := r.URL.Query()
+		if params.Get("apiKey") != "test-key" || params.Get("text") != "京都" || params.Get("format") != "json" || params.Get("limit") != "5" || params.Get("lang") != "zh" {
+			t.Error("expected API key, search text, JSON format, result limit and language")
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"results":[{"place_id":"p1","name":"京都","lat":35.0116,"lon":135.7681,"result_type":"city"}]}`))
+		_, _ = w.Write([]byte(`{"results":[
+			{"place_id":"p1","name":"京都","formatted":"日本京都府京都市","lat":35.0116,"lon":135.7681,"result_type":"city"},
+			{"place_id":"p2","formatted":"东经零度测试点","lat":42,"lon":0},
+			{"place_id":"missing-lon","name":"无经度","lat":35},
+			{"place_id":"invalid-lat","name":"纬度越界","lat":91,"lon":135}
+		]}`))
 	}))
 	defer upstream.Close()
 
@@ -49,8 +55,11 @@ func TestGeoapifySearchNormalizesAndCaches(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(items) != 1 || items[0].Name != "京都" || items[0].SourceMeta.SourceType != "provider" {
+		if len(items) != 2 || items[0].Name != "京都" || items[0].Address != "日本京都府京都市" || items[0].SourceMeta.SourceType != "provider" {
 			t.Fatalf("unexpected items: %+v", items)
+		}
+		if items[1].Name != "东经零度测试点" || items[1].Coordinates.Lat != 42 || items[1].Coordinates.Lng != 0 {
+			t.Fatalf("expected the formatted address and a valid zero longitude, got %+v", items[1])
 		}
 		if items[0].SourceMeta.ProviderAttribution == "" {
 			t.Fatal("attribution must be present")
@@ -62,7 +71,9 @@ func TestGeoapifySearchNormalizesAndCaches(t *testing.T) {
 }
 
 func TestGeoapifyNearbyBuildsNormalizedCoordinates(t *testing.T) {
+	var calls atomic.Int32
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
 		if r.URL.Path != "/v2/places" {
 			t.Errorf("unexpected path %s", r.URL.Path)
 		}
@@ -90,6 +101,15 @@ func TestGeoapifyNearbyBuildsNormalizedCoordinates(t *testing.T) {
 	}
 	if items[0].DestinationID != "dest_kyoto" {
 		t.Fatalf("destination not attached")
+	}
+	for _, destinationID := range []string{"dest_other", ""} {
+		items, err := provider.Nearby(context.Background(), destinationID, 34.9949, 135.785, 2000, "", 10)
+		if err != nil || len(items) != 1 || items[0].DestinationID != destinationID {
+			t.Fatalf("nearby request for %q got %+v, err = %v", destinationID, items, err)
+		}
+	}
+	if got := calls.Load(); got != 1 {
+		t.Fatalf("expected nearby cache to serve later requests, got %d upstream calls", got)
 	}
 }
 

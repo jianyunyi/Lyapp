@@ -17,8 +17,9 @@ type Client struct {
 func New(ctx context.Context, rawURL string) (*Client, error) {
 	options, err := redis.ParseURL(rawURL)
 	if err != nil {
-		return nil, fmt.Errorf("parse redis url: %w", err)
+		return nil, fmt.Errorf("invalid REDIS_URL")
 	}
+	options.ContextTimeoutEnabled = true
 	client := redis.NewClient(options)
 	if err := client.Ping(ctx).Err(); err != nil {
 		_ = client.Close()
@@ -45,15 +46,18 @@ func (c *Client) Set(ctx context.Context, key string, value []byte, ttl time.Dur
 	return nil
 }
 
+var incrementWindow = redis.NewScript(`
+local count = redis.call("INCR", KEYS[1])
+if count == 1 or redis.call("PTTL", KEYS[1]) < 0 then
+  redis.call("PEXPIRE", KEYS[1], ARGV[1])
+end
+return count
+`)
+
 func (c *Client) Allow(ctx context.Context, key string, limit int, window time.Duration) (bool, error) {
-	count, err := c.rdb.Incr(ctx, key).Result()
+	count, err := incrementWindow.Run(ctx, c.rdb, []string{key}, window.Milliseconds()).Int64()
 	if err != nil {
-		return false, fmt.Errorf("redis rate limit increment: %w", err)
-	}
-	if count == 1 {
-		if err := c.rdb.Expire(ctx, key, window).Err(); err != nil {
-			return false, fmt.Errorf("redis rate limit expiry: %w", err)
-		}
+		return false, fmt.Errorf("redis rate limit: %w", err)
 	}
 	return count <= int64(limit), nil
 }
