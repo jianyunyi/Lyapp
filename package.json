@@ -6,12 +6,24 @@
   "scripts": {
     "dev:api": "cd services/api && go run ./cmd/api",
     "dev:admin": "pnpm --filter @travelverse/admin dev",
+    "dev:desktop": "pnpm --filter @travelverse/desktop dev",
+    "dev:web": "pnpm --filter @travelverse/web dev",
+    "build": "pnpm build:api && pnpm build:admin && pnpm build:desktop && pnpm build:web && pnpm build:mobile",
+    "build:api": "cd services/api && go build ./...",
     "test:api": "cd services/api && go test ./...",
-    "test:mobile": "pnpm --dir apps/mobile exec tsx --test src/tripFlow.test.ts",
+    "test:mobile": "pnpm --dir apps/mobile exec tsx --test src/tripFlow.test.ts src/travelverse/model.test.ts src/ios/plan.test.ts src/budget.test.ts",
     "test:admin": "pnpm --dir apps/admin exec tsx --test src/api.test.ts",
-    "test": "pnpm test:api && pnpm test:mobile && pnpm test:admin",
-    "typecheck": "pnpm --dir packages/contracts run typecheck && pnpm --dir apps/mobile run typecheck && pnpm --dir apps/admin run typecheck",
+    "test:desktop": "pnpm --dir apps/desktop run test",
+    "test:desktop:native": "pnpm --dir apps/desktop run native:test",
+    "test": "pnpm test:api && pnpm test:mobile && pnpm test:admin && pnpm test:desktop",
+    "typecheck:desktop": "pnpm --dir apps/desktop run typecheck",
+    "dev:desktop:native": "pnpm --dir apps/desktop run native:dev",
+    "build:desktop:windows": "pnpm --dir apps/desktop run native:build",
+    "typecheck": "pnpm --dir packages/contracts run typecheck && pnpm --dir apps/mobile run typecheck && pnpm --dir apps/admin run typecheck && pnpm --dir apps/desktop run typecheck && pnpm --dir apps/web exec tsc --noEmit",
     "build:admin": "pnpm --dir apps/admin run build",
+    "build:desktop": "pnpm --dir apps/desktop run build",
+    "build:web": "pnpm --dir apps/web run build",
+    "build:mobile": "pnpm --dir apps/mobile exec expo export --platform android",
     "check:expo": "cd apps/mobile && pnpm exec expo install --check"
   }
 }

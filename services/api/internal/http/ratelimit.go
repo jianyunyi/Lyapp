@@ -25,27 +25,38 @@ func (s *Server) WithRateLimit(limiter RateLimiter, limit int, window time.Durat
 	return s
 }
 
-func (s *Server) allowRequest(r *http.Request) bool {
+func (s *Server) allowRequest(r *http.Request) (bool, error) {
 	if s.rateLimit == nil || s.rateLimit.limiter == nil {
-		return true
+		return true, nil
 	}
-	key := "ratelimit:" + clientKey(r) + ":" + r.URL.Path
-	allowed, err := s.rateLimit.limiter.Allow(r.Context(), key, s.rateLimit.limit, s.rateLimit.window)
-	if err != nil {
-		// Fail open: a cache outage must not block reads.
-		return true
+	// Bound the number of counters per client even for dynamic trip IDs.
+	group := "read"
+	limit := s.rateLimit.limit
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		group = "write"
+	} else if strings.HasPrefix(r.URL.Path, tilePrefix) {
+		// A single map viewport needs many tiles. Panning must not throttle other APIs.
+		group = "tiles"
+		limit *= 5
+	} else if r.URL.Path == "/api/v1/places/search" || r.URL.Path == "/api/v1/places/nearby" {
+		group = "places"
 	}
-	return allowed
+	key := "travelverse:ratelimit:" + clientKey(r) + ":" + group
+	allowed, err := s.rateLimit.limiter.Allow(r.Context(), key, limit, s.rateLimit.window)
+	if err != nil && group == "read" {
+		return true, nil
+	}
+	return allowed, err
 }
 
 func clientKey(r *http.Request) string {
-	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
-		if comma := strings.IndexByte(forwarded, ','); comma >= 0 {
-			return strings.TrimSpace(forwarded[:comma])
-		}
-		return strings.TrimSpace(forwarded)
-	}
 	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+		// The bundled Caddy config overwrites X-Real-IP on every request.
+		if net.ParseIP(host).IsLoopback() {
+			if peer := net.ParseIP(r.Header.Get("X-Real-IP")); peer != nil {
+				return peer.String()
+			}
+		}
 		return host
 	}
 	return r.RemoteAddr

@@ -4,8 +4,8 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: process.env.TRAVELVERSE_API_ORIGIN ?? "http://localhost:8080",
-        changeOrigin: true,
+        target: process.env.TRAVELVERSE_API_ORIGIN ?? "http://127.0.0.1:8080",
+        changeOrigin: false,
       },
     },
   },

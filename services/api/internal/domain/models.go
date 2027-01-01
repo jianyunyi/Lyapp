@@ -31,6 +31,7 @@ type POI struct {
 	ID            string      `json:"id"`
 	DestinationID string      `json:"destination_id"`
 	Name          string      `json:"name"`
+	Address       string      `json:"address,omitempty"`
 	Category      string      `json:"category"`
 	Coordinates   Coordinates `json:"coordinates"`
 	SourceMeta    SourceMeta  `json:"source_meta"`
@@ -45,6 +46,7 @@ type Trip struct {
 	ID               string     `json:"id"`
 	Title            string     `json:"title"`
 	DestinationID    string     `json:"destination_id"`
+	DurationDays     int        `json:"duration_days"`
 	Version          int        `json:"version"`
 	MemberCount      int        `json:"member_count"`
 	Currency         string     `json:"currency"`

@@ -5,6 +5,12 @@
     "scheme": "travelverse",
     "version": "0.1.0",
     "orientation": "portrait",
+    "android": {
+      "package": "com.travelverse.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.travelverse.app"
+    },
     "plugins": ["expo-router", "@maplibre/maplibre-react-native"],
     "experiments": {"typedRoutes": true}
   }

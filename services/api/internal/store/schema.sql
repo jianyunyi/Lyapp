@@ -32,10 +32,17 @@ CREATE TABLE IF NOT EXISTS pois (
 CREATE INDEX IF NOT EXISTS pois_coordinates_gist ON pois USING GIST (coordinates);
 CREATE INDEX IF NOT EXISTS pois_destination_id_idx ON pois (destination_id);
 
+CREATE TABLE IF NOT EXISTS favorite_pois (
+  owner_id TEXT NOT NULL,
+  poi_id TEXT NOT NULL REFERENCES pois(id) ON DELETE CASCADE,
+  PRIMARY KEY (owner_id, poi_id)
+);
+
 CREATE TABLE IF NOT EXISTS trips (
   id TEXT PRIMARY KEY,
   destination_id TEXT NOT NULL REFERENCES destinations(id),
   title TEXT NOT NULL,
+  duration_days INTEGER NOT NULL DEFAULT 1 CHECK (duration_days BETWEEN 1 AND 14),
   version INTEGER NOT NULL DEFAULT 1,
   member_count INTEGER NOT NULL CHECK (member_count > 0),
   currency CHAR(3) NOT NULL,
@@ -59,4 +66,10 @@ CREATE TABLE IF NOT EXISTS trip_items (
 ALTER TABLE destinations ADD COLUMN IF NOT EXISTS provider_attribution TEXT NOT NULL DEFAULT '';
 ALTER TABLE pois ADD COLUMN IF NOT EXISTS provider_attribution TEXT NOT NULL DEFAULT '';
 ALTER TABLE trip_items ADD COLUMN IF NOT EXISTS position INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS duration_days INTEGER NOT NULL DEFAULT 1 CHECK (duration_days BETWEEN 1 AND 14);
+-- Existing trips have no verified owner. Keep them private until explicitly assigned.
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS owner_id TEXT;
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS budget_version INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS budget_expenses JSONB NOT NULL DEFAULT '[]'::jsonb;
+CREATE INDEX IF NOT EXISTS trips_owner_updated_idx ON trips (owner_id, updated_at DESC, id);
 CREATE INDEX IF NOT EXISTS trip_items_trip_position_idx ON trip_items (trip_id, position);

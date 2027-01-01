@@ -5,6 +5,7 @@ const baseUrl = typeof import.meta.env === "undefined" ? "" : (import.meta.env.V
 interface SourceMetaWire {
   source_type: DestinationSummary["sourceMeta"]["sourceType"];
   source_url?: string;
+  provider_attribution?: string;
   captured_at: string;
   freshness_status: DestinationSummary["sourceMeta"]["freshnessStatus"];
   is_estimate?: boolean;
@@ -35,6 +36,7 @@ function mapSource(value: SourceMetaWire): DestinationSummary["sourceMeta"] {
   return {
     sourceType: value.source_type,
     sourceUrl: value.source_url,
+    providerAttribution: value.provider_attribution,
     capturedAt: value.captured_at,
     freshnessStatus: value.freshness_status,
     isEstimate: value.is_estimate,

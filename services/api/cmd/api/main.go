@@ -57,15 +57,18 @@ func run() error {
 	placeProvider := newPlaces(cfg, backend)
 
 	server := httpapi.NewServer(persistence).
+		WithProduction(cfg.Production).
 		WithPlaces(placeProvider).
-		WithHealthCheck(healthCheck).
+		WithHealthCheck(func(ctx context.Context) error {
+			if healthCheck != nil {
+				if err := healthCheck(ctx); err != nil {
+					return err
+				}
+			}
+			return backend.Ping(ctx)
+		}).
 		WithRateLimit(backend, cfg.RateLimit, cfg.RateWindow).
-		WithMapConfig(httpapi.MapConfig{
-			Provider:       "openfreemap",
-			StyleURL:       cfg.MapStyleURL,
-			Attribution:    "OpenFreeMap © OpenMapTiles · Data from OpenStreetMap",
-			SearchProvider: cfg.PlacesProvider,
-		})
+		WithMapTiles(newMapTiles(cfg), cfg.MapStyleURL)
 
 	httpServer := &http.Server{
 		Addr:              cfg.Addr,
@@ -119,6 +122,12 @@ func newStore(ctx context.Context, cfg config.Config) (repository.Store, func(co
 	if err != nil {
 		return nil, nil, err
 	}
+	if cfg.SeedCatalog {
+		if err := postgres.SeedCatalog(ctx); err != nil {
+			_ = postgres.Close()
+			return nil, nil, err
+		}
+	}
 	log.Printf("postgres connected and schema applied")
 	return postgres, postgres.Ping, nil
 }
@@ -139,4 +148,17 @@ func newPlaces(cfg config.Config, backend places.Cache) places.Provider {
 	}
 	log.Printf("geoapify place search enabled")
 	return provider
+}
+
+func newMapTiles(cfg config.Config) httpapi.TileProvider {
+	if cfg.GeoapifyAPIKey == "" {
+		return nil
+	}
+	tiles, err := places.NewGeoapify(cfg.GeoapifyAPIKey, cfg.GeoapifyMapsBaseURL, nil)
+	if err != nil {
+		log.Printf("Geoapify map tiles disabled: %v", err)
+		return nil
+	}
+	log.Printf("Geoapify map tiles enabled")
+	return tiles
 }

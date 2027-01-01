@@ -1,0 +1,36 @@
+{
+  "name": "@travelverse/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 1420",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
+    "tauri": "tauri",
+    "sidecar": "powershell.exe -NoProfile -File ../../scripts/build-desktop-sidecar.ps1",
+    "native:dev": "pnpm sidecar && tauri dev",
+    "native:test": "pnpm sidecar && cargo test --locked --release --manifest-path src-tauri/Cargo.toml",
+    "native:build": "pnpm sidecar && tauri build --bundles nsis"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@tauri-apps/api": "^2.8.0",
+    "@travelverse/contracts": "workspace:*",
+    "leaflet": "1.9.4",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "@types/leaflet": "1.9.21",
+    "@types/react": "^19.1.17",
+    "@types/react-dom": "~19.1.11",
+    "@vitejs/plugin-react": "latest",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.0",
+    "vite": "latest"
+  }
+}

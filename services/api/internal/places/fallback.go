@@ -3,7 +3,6 @@ package places
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/travelverse/lyapp/services/api/internal/domain"
 )
@@ -34,5 +33,5 @@ func ProviderMessage(err error) (string, int) {
 	if errors.Is(err, ErrUnavailable) {
 		return "地点检索服务暂不可用", 502
 	}
-	return fmt.Sprintf("地点检索失败: %v", err), 500
+	return "地点检索失败，请稍后重试", 500
 }
